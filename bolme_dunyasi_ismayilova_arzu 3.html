@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bölmə dünyası — İsmayılova Arzu</title>
+<style>
+:root{--ink:#24304a;--purple:#7057d9;--blue:#4b8df8;--green:#1eaa70;--red:#e45b68;--paper:#fff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);
+background:linear-gradient(135deg,#dff4ff,#f3e8ff 48%,#fff0d9);display:flex;align-items:center;justify-content:center;padding:16px}
+.app{width:min(100%,620px);background:rgba(255,255,255,.96);border:3px solid #fff;border-radius:28px;box-shadow:0 16px 45px #34446b20;overflow:hidden}
+.top{padding:22px 20px 16px;text-align:center;background:linear-gradient(110deg,#7558df,#4d9cf6);color:#fff}
+.top h1{margin:0;font-size:clamp(27px,6vw,38px);letter-spacing:.3px}
+.top p{margin:7px 0 0;font-weight:600}
+.content{padding:22px}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:700;font-size:14px;color:#59647e}
+.progress-wrap{height:12px;background:#edf0f8;border-radius:99px;overflow:hidden;margin:12px 0 20px}
+.progress{height:100%;width:0;background:linear-gradient(90deg,#36c78a,#8bdc72);border-radius:99px;transition:width .25s}
+.question-card{background:linear-gradient(135deg,#f3f0ff,#eef7ff);border-radius:22px;padding:26px 14px;text-align:center;border:1px solid #e6e4fa}
+.small-label{font-size:13px;font-weight:800;color:#7868c7;text-transform:uppercase;letter-spacing:1px}
+.question{font-size:clamp(46px,12vw,68px);font-weight:900;margin:7px 0 0;color:#342d69}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.answer{border:2px solid #e1e7f4;border-radius:17px;background:#fff;padding:17px 10px;font-size:25px;font-weight:850;color:#34415e;cursor:pointer;transition:.15s;min-height:66px}
+.answer:hover:not(:disabled){transform:translateY(-2px);border-color:#8a7be8;background:#f8f6ff}
+.answer:disabled{cursor:default;opacity:1}
+.answer.correct{background:#e5f8ef;border-color:#39b77e;color:#14764d}
+.answer.wrong{background:#fff0f1;border-color:#e66a75;color:#b52e3b}
+.feedback{min-height:52px;border-radius:14px;padding:12px;text-align:center;font-weight:800;display:none;margin-bottom:14px}
+.feedback.show{display:block}
+.feedback.good{background:#e7f8ef;color:#16754d}
+.feedback.bad{background:#fff0f1;color:#b52e3b}
+.actions{display:flex;gap:10px;justify-content:center}
+.primary,.secondary{border:0;border-radius:15px;padding:14px 22px;font-size:16px;font-weight:850;cursor:pointer}
+.primary{background:linear-gradient(110deg,#7558df,#4d91ee);color:white;box-shadow:0 5px 12px #7057d933}
+.primary:disabled{opacity:.45;cursor:not-allowed}
+.secondary{background:#f0effa;color:#5b4ab3}
+.note{text-align:center;color:#8991a5;font-size:12px;margin:16px 0 0}
+.screen{display:none;text-align:center;padding:28px 18px 32px}
+.screen.active{display:block}
+#game.active{display:block}
+#start.active{display:block}
+.trophy{font-size:58px}
+.result-score{font-size:54px;font-weight:950;color:#6551cf;margin:8px}
+.result-title{font-size:27px;font-weight:900}
+.result-detail{color:#68738a;line-height:1.7;margin:10px 0 22px}
+@media(max-width:380px){.content{padding:16px}.answer{padding:14px 8px}.top{padding:19px 14px}}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <h1>➗ Bölmə dünyası</h1>
+    <p>Riyaziyyat oyunu · 2-Ç sinfi</p>
+  </header>
+
+  <section id="start" class="screen active">
+    <div style="font-size:54px;margin:8px">🌟 🧮 🎈</div>
+    <h2 style="font-size:27px;margin:5px 0">Bölmə macərasına hazırsan?</h2>
+    <p style="color:#68738a;line-height:1.6">30 qarışıq sual · 100-ə qədər · Vaxt məhdudiyyəti yoxdur</p>
+    <p style="font-weight:800;color:#6551cf">Müəllim: İsmayılova Arzu</p>
+    <button class="primary" onclick="startGame()">Oyuna başla</button>
+  </section>
+
+  <section id="game" class="content" style="display:none">
+    <div class="meta">
+      <span id="questionNo">Sual 1 / 30</span>
+      <span id="score">Xal: 0</span>
+    </div>
+    <div class="progress-wrap"><div id="progress" class="progress"></div></div>
+    <div class="question-card">
+      <div class="small-label">Cavabı seç</div>
+      <div id="question" class="question">20 : 4 = ?</div>
+    </div>
+    <div id="answers" class="answers"></div>
+    <div id="feedback" class="feedback" aria-live="polite"></div>
+    <div class="actions">
+      <button id="next" class="primary" onclick="nextQuestion()" disabled>Növbəti sual →</button>
+    </div>
+    <p class="note">Tələsmə — düşün və düzgün cavabı seç!</p>
+  </section>
+
+  <section id="result" class="screen">
+    <div class="trophy">🏆</div>
+    <div class="result-title" id="resultTitle">Əla iş!</div>
+    <div class="result-score" id="finalScore">300 / 300</div>
+    <div class="result-detail" id="resultDetail"></div>
+    <button class="primary" onclick="startGame()">Yenidən oyna</button>
+  </section>
+</main>
+
+<script>
+const bank = [
+ [20,4],[18,2],[81,9],[20,5],[16,4],[12,4],[12,3],[36,6],[42,7],[56,8],
+ [24,3],[45,5],[63,7],[72,8],[54,6],[32,4],[27,3],[40,5],[64,8],[49,7],
+ [90,9],[100,10],[28,4],[35,5],[48,6],[96,8],[84,7],[66,6],[99,9],[80,10]
+].filter(x=>Array.isArray(x) && x.length===2);
+
+let questions=[], index=0, points=0, answered=false;
+const $=id=>document.getElementById(id);
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function startGame(){
+  questions=shuffle(bank).slice(0,30); index=0; points=0;
+  $('start').classList.remove('active'); $('result').classList.remove('active');
+  $('start').style.display='none'; $('result').style.display='none';
+  $('game').style.display='block'; $('game').classList.add('active');
+  showQuestion();
+}
+function showQuestion(){
+  answered=false;
+  const [a,b]=questions[index], correct=a/b;
+  $('questionNo').textContent=`Sual ${index+1} / ${questions.length}`;
+  $('score').textContent=`Xal: ${points}`;
+  $('progress').style.width=`${index/questions.length*100}%`;
+  $('question').textContent=`${a} : ${b} = ?`;
+  $('feedback').className='feedback'; $('feedback').textContent='';
+  $('next').disabled=true;
+  $('next').textContent=index===questions.length-1?'Nəticəni göstər':'Növbəti sual →';
+  let opts=new Set([correct]);
+  while(opts.size<4){
+    let n=correct + (Math.floor(Math.random()*9)-4);
+    if(n>=0 && n<=25 && n!==correct) opts.add(n);
+  }
+  const choices=shuffle([...opts]);
+  $('answers').innerHTML='';
+  choices.forEach(v=>{
+    const btn=document.createElement('button');
+    btn.className='answer'; btn.textContent=v;
+    btn.onclick=()=>chooseAnswer(btn,v,correct);
+    $('answers').appendChild(btn);
+  });
+}
+function chooseAnswer(btn,value,correct){
+  if(answered)return;
+  answered=true;
+  const buttons=[...document.querySelectorAll('.answer')];
+  buttons.forEach(b=>{b.disabled=true;if(Number(b.textContent)===correct)b.classList.add('correct')});
+  if(value===correct){
+    points+=10;
+    $('feedback').className='feedback show good';
+    $('feedback').textContent='Əhsən! Düzgün cavabdır. +10 xal';
+  }else{
+    btn.classList.add('wrong');
+    $('feedback').className='feedback show bad';
+    $('feedback').textContent=`Bu dəfə alınmadı. Düzgün cavab: ${correct}`;
+  }
+  $('score').textContent=`Xal: ${points}`;
+  $('next').disabled=false;
+}
+function nextQuestion(){
+  if(!answered)return;
+  index++;
+  if(index<questions.length) showQuestion();
+  else showResult();
+}
+function showResult(){
+  $('game').style.display='none'; $('game').classList.remove('active');
+  $('result').style.display='block'; $('result').classList.add('active');
+  $('progress').style.width='100%';
+  $('finalScore').textContent=`${points} / 300`;
+  const correct=points/10;
+  $('resultTitle').textContent=points>=270?'Möhtəşəm nəticə!':points>=220?'Çox yaxşı!':points>=150?'Yaxşı iş!':'Məşq etməyə davam et!';
+  $('resultDetail').innerHTML=`Düzgün cavab: <b>${correct} / 30</b><br>Səhv cavab: <b>${30-correct} / 30</b><br>Müəllim: <b>İsmayılova Arzu</b>`;
+}
+</script>
+</body>
+</html>
